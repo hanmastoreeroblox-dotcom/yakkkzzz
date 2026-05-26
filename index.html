@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YAKKZZ STORE - Blox Fruits Joki Service</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fefce8 100%);
+            min-height: 100vh; 
+            color: #1e293b;
+        }
+        
+        .card-premium { 
+            background: white; 
+            border-radius: 1.5rem; 
+            border: 1px solid rgba(14, 165, 233, 0.2); 
+            transition: all 0.3s cubic-bezier(0.2, 0.85, 0.32, 1.2); 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 5px 15px rgba(0,0,0,0.03);
+            overflow: hidden; 
+            position: relative;
+        }
+        
+        .card-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #0ea5e9, #3b82f6);
+            transition: left 0.5s ease;
+        }
+        
+        .card-premium:hover::before { left: 0; }
+        .card-premium:hover { 
+            transform: translateY(-6px); 
+            border-color: #0ea5e9; 
+            box-shadow: 0 20px 30px -12px rgba(14, 165, 233, 0.2);
+        }
+        
+        .btn-gradient { 
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6); 
+            transition: all 0.3s ease; 
+            color: white; 
+            font-weight: 600; 
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-gradient:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 20px -5px rgba(14, 165, 233, 0.4);
+        }
+        
+        .tab-premium { 
+            background: white; 
+            transition: all 0.25s ease; 
+            border: 1px solid #e2e8f0; 
+            color: #475569; 
+            border-radius: 9999px; 
+            font-weight: 600; 
+            white-space: nowrap; 
+        }
+        
+        .tab-premium:hover { 
+            border-color: #0ea5e9; 
+            background: #f0f9ff;
+            transform: translateY(-1px);
+        }
+        
+        .tab-active-premium { 
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6) !important; 
+            color: white !important; 
+            border-color: transparent !important; 
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #0ea5e9, #3b82f6); border-radius: 10px; }
+        
+        .glass-premium { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(14, 165, 233, 0.2); 
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+        
+        .input-premium { 
+            background: white; 
+            border: 2px solid #e2e8f0; 
+            transition: all 0.25s; 
+            border-radius: 1rem; 
+            font-size: 0.875rem;
+            color: #1e293b;
+        }
+        
+        .input-premium:focus { 
+            border-color: #0ea5e9; 
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.1); 
+            outline: none; 
+        }
+        
+        .input-premium::placeholder { color: #94a3b8; }
+        
+        .badge-menunggu { background: #fef3c7; color: #b45309; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: bold; display: inline-block; }
+        .badge-proses { background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: bold; display: inline-block; }
+        .badge-selesai { background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: bold; display: inline-block; }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-in { animation: fadeInUp 0.5s ease-out forwards; }
+        
+        .star-rating { cursor: pointer; transition: all 0.15s; font-size: 28px; color: #cbd5e1; display: inline-block; }
+        .star-rating:hover { transform: scale(1.1); color: #facc15; }
+        
+        .status-online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+        .status-offline { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+        
+        .toggle-switch { width: 48px; height: 24px; background: #cbd5e1; border-radius: 30px; display: flex; align-items: center; padding: 3px; cursor: pointer; transition: all 0.3s; }
+        .toggle-switch.active { background: #22c55e; }
+        .toggle-knob { width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform 0.3s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        .toggle-switch.active .toggle-knob { transform: translateX(24px); }
+        
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .fab-wa { background: linear-gradient(135deg, #25D366, #128C7E); box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3); }
+        .fab-top { background: linear-gradient(135deg, #0ea5e9, #3b82f6); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3); }
+        
+        .stat-card { background: white; border-radius: 1.25rem; transition: all 0.3s; border: 1px solid #e2e8f0; }
+        .stat-card:hover { transform: translateY(-3px); border-color: #0ea5e9; box-shadow: 0 12px 24px -12px rgba(14, 165, 233, 0.15); }
+        
+        .tutorial-header { cursor: pointer; transition: all 0.2s; border-radius: 0.75rem; }
+        .tutorial-header:hover { background: #f1f5f9; }
+        .tutorial-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; }
+        .tutorial-content.open { max-height: 500px; }
+        
+        @keyframes blinkRed {
+            0% { border-color: #ef4444; background: #fef2f2; }
+            50% { border-color: #dc2626; background: #fee2e2; }
+            100% { border-color: #ef4444; background: #fef2f2; }
+        }
+        .backup-warning { animation: blinkRed 0.5s ease-in-out 3; }
+        
+        .cart-badge { position: absolute; top: -6px; right: -8px; background: linear-gradient(135deg, #ef4444, #dc2626); color: white; font-size: 9px; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        
+        .text-gradient { background: linear-gradient(135deg, #0ea5e9, #3b82f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        
+        .shadow-premium { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02); }
+    </style>
+</head>
+<body>
+
+<!-- ==================== ADMIN MODE ==================== -->
+<div id="adminMode" class="hidden min-h-screen bg-gray-50">
+    <div class="bg-white border-b border-gray-200 sticky top-0 z-50 px-5 py-3 flex items-center justify-between shadow-premium">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg">A</div>
+            <div><h1 class="text-lg font-bold text-gray-800">ADMIN PANEL</h1><p class="text-[10px] text-gray-400">YAKKZZ STORE</p></div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-500">Status:</span>
+                <div id="adminStatusToggle" class="toggle-switch active" onclick="toggleStoreStatus()"><div class="toggle-knob"></div></div>
+                <span id="adminStatusText" class="text-xs text-green-600 font-bold">ONLINE</span>
+            </div>
+            <button onclick="logoutAdmin()" class="bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs transition"><i class="fa fa-sign-out"></i> Logout</button>
+        </div>
+    </div>
+    <div class="p-5 max-w-6xl mx-auto">
+        <div class="flex gap-3 mb-6 border-b border-gray-200 pb-3">
+            <button onclick="showAdminTab('orders')" id="adminTabOrdersBtn" class="tab-premium tab-active-premium px-5 py-2 rounded-full text-sm font-semibold">📦 Pesanan</button>
+            <button onclick="showAdminTab('reviews')" id="adminTabReviewsBtn" class="tab-premium px-5 py-2 rounded-full text-sm font-semibold">⭐ Review</button>
+        </div>
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="stat-card p-4 text-center"><i class="fa fa-clock-o text-xl text-amber-500"></i><p class="text-2xl font-bold text-amber-600 mt-1" id="adminMenungguCount">0</p><p class="text-[10px] text-gray-400 font-medium">Menunggu</p></div>
+            <div class="stat-card p-4 text-center"><i class="fa fa-spinner text-xl text-blue-500"></i><p class="text-2xl font-bold text-blue-600 mt-1" id="adminProsesCount">0</p><p class="text-[10px] text-gray-400 font-medium">Diproses</p></div>
+            <div class="stat-card p-4 text-center"><i class="fa fa-check-circle text-xl text-green-500"></i><p class="text-2xl font-bold text-green-600 mt-1" id="adminSelesaiCount">0</p><p class="text-[10px] text-gray-400 font-medium">Selesai</p></div>
+            <div class="stat-card p-4 text-center"><i class="fa fa-money text-xl text-cyan-500"></i><p class="text-2xl font-bold text-cyan-600 mt-1" id="adminTotalDana">Rp 0</p><p class="text-[10px] text-gray-400 font-medium">Total Dana</p></div>
+        </div>
+        <div id="adminOrdersContainer"><div id="adminOrdersList" class="space-y-3"></div></div>
+        <div id="adminReviewsContainer" class="hidden"><div id="adminReviewsList" class="space-y-3"></div></div>
+    </div>
+</div>
+
+<!-- ==================== USER MODE ==================== -->
+<div id="userMode" class="min-h-screen">
+    <!-- Header Premium -->
+    <div class="glass-premium sticky top-0 z-50 border-b border-gray-200 px-5 py-3 flex items-center justify-between shadow-premium">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-xl">Y</div>
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">YAKKZZ <span class="text-gradient">STORE</span></h1>
+                <p class="text-[9px] text-gray-400 font-medium">Blox Fruits Joki Service</p>
+            </div>
+            <div class="flex items-center gap-1 bg-green-100 px-2.5 py-1 rounded-full">
+                <span id="userStatusDot" class="w-1.5 h-1.5 rounded-full status-online"></span>
+                <span id="userStatusText" class="text-[8px] text-green-700 font-bold">ONLINE</span>
+            </div>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="openCart()" class="relative text-gray-500 hover:text-cyan-600 transition"><i class="fa fa-shopping-cart text-xl"></i><span id="cartBadge" class="cart-badge">0</span></button>
+            <button onclick="openOrders()" class="relative text-gray-500 hover:text-cyan-600 transition"><i class="fa fa-file-text-o text-xl"></i><span id="orderBadge" class="cart-badge" style="background: linear-gradient(135deg,#0ea5e9,#3b82f6)">0</span></button>
+            <button onclick="openReviewModal()" class="text-gray-500 hover:text-yellow-500 transition"><i class="fa fa-star text-xl"></i></button>
+            <button onclick="showAdminLogin()" class="text-gray-500 hover:text-cyan-600 transition"><i class="fa fa-lock text-xl"></i></button>
+            <a href="https://wa.me/62895622759784" target="_blank" class="text-gray-500 hover:text-green-600 transition"><i class="fa fa-whatsapp text-xl"></i></a>
+        </div>
+    </div>
+
+    <!-- Offline Banner -->
+    <div id="offlineBanner" class="hidden bg-amber-50 border-b border-amber-200 py-2 text-center">
+        <p class="text-xs text-amber-700"><i class="fa fa-exclamation-triangle"></i> ⚠️ TOKO SEDANG OFFLINE - Pesan tetap masuk, diproses nanti ⚠️</p>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="px-5 py-10 text-center">
+        <div class="animate-fade-in">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">YAKKZZ <span class="text-gradient">STORE</span></h2>
+            <p class="text-gray-500 text-sm">⚡ Blox Fruits Joki • Fast • Aman • Berpengalaman ⚡</p>
+            <div class="flex justify-center gap-2 mt-3">
+                <div class="w-12 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full"></div>
+                <div class="w-6 h-0.5 bg-cyan-400 rounded-full"></div>
+                <div class="w-12 h-0.5 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full"></div>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-3 mt-6">
+            <div class="stat-card p-3 animate-fade-in" style="animation-delay: 0.1s"><i class="fa fa-check-circle text-xl text-green-500"></i><p class="text-xl font-bold text-cyan-600 mt-1" id="totalOrdersStat">0</p><p class="text-[9px] text-gray-400">Pesanan Selesai</p></div>
+            <div class="stat-card p-3 animate-fade-in" style="animation-delay: 0.15s"><i class="fa fa-users text-xl text-cyan-500"></i><p class="text-xl font-bold text-cyan-600 mt-1" id="totalCustomersStat">0</p><p class="text-[9px] text-gray-400">Pelanggan Puas</p></div>
+            <div class="stat-card p-3 animate-fade-in" style="animation-delay: 0.2s"><i class="fa fa-clock-o text-xl text-green-500"></i><p class="text-xl font-bold text-green-600 mt-1">24/7</p><p class="text-[9px] text-gray-400">Support</p></div>
+        </div>
+        
+        <div class="mt-4 glass-premium rounded-xl p-3 border border-gray-200 animate-fade-in" style="animation-delay: 0.25s">
+            <p class="text-sm text-gray-700">📞 <a href="https://wa.me/62895622759784" class="font-bold text-cyan-600 hover:text-blue-600">+62 895-6227-59784</a></p>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-3 mt-4 animate-fade-in" style="animation-delay: 0.3s">
+            <a href="#services" class="btn-gradient py-3 rounded-xl text-center font-bold shadow-md">🛒 Mulai Order</a>
+            <a href="https://wa.me/62895622759784" target="_blank" class="bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold py-3 rounded-xl text-center hover:scale-105 transition shadow-md">💬 Tanya Admin</a>
+        </div>
+    </section>
+
+    <!-- Review Section -->
+    <section class="px-5 mb-6 max-w-lg mx-auto">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold text-gray-800"><i class="fa fa-star text-yellow-500 mr-1"></i> Review Customer</h3>
+            <button onclick="openReviewModal()" class="text-xs text-cyan-600 font-medium hover:text-blue-600">+ Tulis Review</button>
+        </div>
+        <div id="reviewsDisplay" class="space-y-2 max-h-64 overflow-y-auto"></div>
+    </section>
+
+    <!-- Search -->
+    <section class="px-5 mb-4 max-w-lg mx-auto">
+        <div class="relative">
+            <i class="fa fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input type="text" id="searchInput" placeholder="🔍 Cari produk (level, mastery, sword, race...)" class="input-premium w-full py-3 pl-10 pr-4 text-sm">
+        </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="px-4 max-w-lg mx-auto">
+        <div class="flex overflow-x-auto scrollbar-hide gap-2 mb-5 pb-2">
+            <button class="tab-premium tab-active-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="all">🔥 SEMUA</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="level">📈 Level</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="mastery">⭐ Mastery</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="race">👽 Race</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="sword">⚔️ Sword</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="fighting">👊 Fighting</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="raid">💣 Raid</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="boss">👹 Boss</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="aksesoris">💍 Aksesoris</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="uang">💰 Uang</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="bahan">📦 Bahan</button>
+            <button class="tab-premium px-4 py-2 text-xs font-semibold whitespace-nowrap" data-tab="paket">🎁 Paket</button>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <main id="services" class="px-4 pb-32 max-w-lg mx-auto">
+        <div id="productGrid" class="grid grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- Floating Buttons -->
+    <a href="https://wa.me/62895622759784" target="_blank" class="fixed bottom-5 right-5 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition z-50 fab-wa"><i class="fa fa-whatsapp text-white text-2xl"></i></a>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="fixed bottom-24 right-5 w-10 h-10 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition z-50 fab-top text-white"><i class="fa fa-arrow-up"></i></button>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeCart()">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col shadow-xl">
+        <div class="p-4 border-b border-gray-200 flex justify-between"><h3 class="font-bold text-gray-800 text-lg"><i class="fa fa-shopping-cart text-cyan-500 mr-2"></i> Keranjang</h3><button onclick="closeCart()" class="text-gray-400 text-2xl hover:text-gray-600">&times;</button></div>
+        <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+        <div class="p-4 border-t border-gray-200"><div class="flex justify-between mb-3"><span class="text-gray-600">Total:</span><span id="cartTotal" class="text-cyan-600 font-bold text-xl">Rp 0</span></div><button onclick="showJokiForm()" class="btn-gradient w-full py-3 rounded-xl font-bold">✅ Lanjut ke Form Joki</button></div>
+    </div>
+</div>
+
+<!-- Joki Form Modal -->
+<div id="jokiFormModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closeJokiForm()">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-xl">
+        <div class="p-5 border-b border-gray-200 sticky top-0 bg-white"><h3 class="font-bold text-gray-800 text-lg"><i class="fa fa-file-text text-cyan-500 mr-2"></i> FORMAT JOKI</h3></div>
+        <div class="p-5">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-3 mb-4 text-center text-xs text-red-600 font-medium">⚠️ DILARANG LOGIN / TABRAK AKUN SELAMA PROSES<br>🚨 BACKUP CODE WAJIB DIISI! KALAU GAK ADA TULIS: GADA</div>
+            
+            <input type="text" id="formUser" class="input-premium w-full rounded-xl p-3 mb-3 text-sm" placeholder="USERNAME / ID ROBLOX *">
+            <input type="text" id="formPass" class="input-premium w-full rounded-xl p-3 mb-3 text-sm" placeholder="PASSWORD *">
+            <textarea id="formNote" rows="2" class="input-premium w-full rounded-xl p-3 mb-3 text-sm" placeholder="CATATAN (level berapa, item yang diinginkan) *"></textarea>
+            <input type="text" id="formBackup" class="input-premium w-full rounded-xl p-3 mb-3 text-sm border-red-300 focus:border-red-500" placeholder="BACKUP CODE *WAJIB | KALAU GAK ADA TULIS: GADA">
+            
+            <!-- Tutorial -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl mb-4 overflow-hidden">
+                <div class="tutorial-header p-3 flex justify-between items-center" onclick="toggleTutorial()">
+                    <span class="text-xs font-bold text-blue-700"><i class="fa fa-youtube-play text-red-500 mr-1"></i> 📌 TUTORIAL CARA BIKIN BACKUP CODE</span>
+                    <i id="tutorialIcon" class="fa fa-chevron-down text-blue-600 text-xs transition-transform"></i>
+                </div>
+                <div id="tutorialContent" class="tutorial-content px-3 pb-3">
+                    <div class="border-t border-blue-200 pt-3">
+                        <div class="relative w-full rounded-xl overflow-hidden shadow-md" style="aspect-ratio:9/16"><iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/zWx1MaMREYQ" frameborder="0" allowfullscreen></iframe></div>
+                        <div class="bg-yellow-50 rounded-lg p-2 mt-3 border border-yellow-200"><p class="text-[9px] text-yellow-800"><i class="fa fa-lightbulb-o mr-1"></i> <span class="font-bold">ATURAN:</span> Backup Code WAJIB DIISI. Kalau gak punya tulis <span class="font-bold text-red-600">GADA</span>. Kosong = GAGAL KIRIM!</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="submitJokiForm()" class="btn-gradient w-full py-3 rounded-xl font-bold">✅ Lanjut ke Pembayaran</button>
+            <button onclick="closeJokiForm()" class="w-full mt-2 bg-gray-100 hover:bg-gray-200 py-3 rounded-xl text-sm font-medium transition text-gray-700">Batal</button>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="if(event.target===this) closePaymentModal()">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl">
+        <div class="p-4 border-b border-gray-200"><h3 class="font-bold text-gray-800 text-lg"><i class="fa fa-qrcode text-cyan-500 mr-2"></i> QRIS Payment</h3></div>
+        <div class="p-5 text-center">
+            <div class="bg-gray-100 rounded-xl p-3 mb-3"><p class="text-xs text-gray-600">YAKKZZOFC | NMID: ID1025451602516 | A01</p></div>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=YAKKZZOFC%7CNMID%3AID1025451602516%7CA01" alt="QRIS" class="w-48 h-48 mx-auto">
+            <p class="text-sm font-bold text-gray-800 mt-3">Scan QRIS untuk pembayaran</p>
+            <p class="text-xs text-gray-500 mt-1">Setelah bayar, kirim bukti ke WhatsApp admin</p>
+            <button onclick="closePaymentModal()" class="btn-gradient w-full py-3 rounded-xl font-bold mt-4">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== ALL PRODUCTS ====================
+const products = [
+    { id: 1, name: "100 Level (Sea 1)", price: 4000, category: "level", desc: "Naik 100 level di Sea 1" },
+    { id: 2, name: "100 Level (Sea 2)", price: 4000, category: "level", desc: "Naik 100 level di Sea 2" },
+    { id: 3, name: "100 Level (Sea 3)", price: 4000, category: "level", desc: "Naik 100 level di Sea 3" },
+    { id: 4, name: "500 Level", price: 22000, category: "level", desc: "Naik 500 level" },
+    { id: 5, name: "1000 Level", price: 41000, category: "level", desc: "Naik 1000 level" },
+    { id: 10, name: "Mastery Fruit 100 (Bisa M1)", price: 2000, category: "mastery", desc: "100 mastery Fruit (bisa pakai M1)" },
+    { id: 11, name: "Mastery Fruit 500 (Bisa M1)", price: 9000, category: "mastery", desc: "500 mastery Fruit (bisa pakai M1)" },
+    { id: 12, name: "Mastery Fruit 100 (Gak Bisa M1)", price: 3000, category: "mastery", desc: "100 mastery Fruit (tidak bisa M1)" },
+    { id: 13, name: "Mastery Fruit 500 (Gak Bisa M1)", price: 14000, category: "mastery", desc: "500 mastery Fruit (tidak bisa M1)" },
+    { id: 14, name: "Mastery Sword 100", price: 2000, category: "mastery", desc: "100 mastery Sword" },
+    { id: 15, name: "Mastery Sword 500", price: 9000, category: "mastery", desc: "500 mastery Sword" },
+    { id: 16, name: "Mastery Fighting 100", price: 2000, category: "mastery", desc: "100 mastery Fighting Style" },
+    { id: 17, name: "Mastery Fighting 500", price: 8000, category: "mastery", desc: "500 mastery Fighting Style" },
+    { id: 20, name: "Race V1 ke V2", price: 5000, category: "race", desc: "Upgrade race biasa V1 ke V2" },
+    { id: 21, name: "Race V2 ke V3", price: 9000, category: "race", desc: "Upgrade race biasa V2 ke V3" },
+    { id: 22, name: "Race V3 ke V4", price: 41000, category: "race", desc: "Upgrade race biasa V3 ke V4" },
+    { id: 23, name: "Race V4 Full Gear", price: 52000, category: "race", desc: "Race V4 lengkap semua gear" },
+    { id: 24, name: "Ghoul Dapatkan V1", price: 14000, category: "race", desc: "Buka race Ghoul V1" },
+    { id: 25, name: "Ghoul V1 ke V2", price: 7000, category: "race", desc: "Upgrade Ghoul V1 ke V2" },
+    { id: 26, name: "Ghoul V2 ke V3", price: 9000, category: "race", desc: "Upgrade Ghoul V2 ke V3" },
+    { id: 27, name: "Ghoul V3 ke V4", price: 44000, category: "race", desc: "Upgrade Ghoul V3 ke V4" },
+    { id: 28, name: "Ghoul V4 Full Gear", price: 57000, category: "race", desc: "Ghoul V4 lengkap gear" },
+    { id: 29, name: "Cyborg Dapatkan V1", price: 17000, category: "race", desc: "Buka race Cyborg V1" },
+    { id: 30, name: "Cyborg V1 ke V2", price: 8000, category: "race", desc: "Upgrade Cyborg V1 ke V2" },
+    { id: 31, name: "Cyborg V2 ke V3", price: 11000, category: "race", desc: "Upgrade Cyborg V2 ke V3" },
+    { id: 32, name: "Cyborg V3 ke V4", price: 49000, category: "race", desc: "Upgrade Cyborg V3 ke V4" },
+    { id: 33, name: "Cyborg V4 Full Gear", price: 62000, category: "race", desc: "Cyborg V4 lengkap gear" },
+    { id: 34, name: "Draco Dapatkan V1", price: 20000, category: "race", desc: "Buka race Draco V1" },
+    { id: 35, name: "Draco V1 ke V2", price: 9000, category: "race", desc: "Upgrade Draco V1 ke V2" },
+    { id: 36, name: "Draco V2 ke V3", price: 13000, category: "race", desc: "Upgrade Draco V2 ke V3" },
+    { id: 37, name: "Draco V3 ke V4 (Syarat Lengkap)", price: 55000, category: "race", desc: "Draco V3 ke V4 (syarat sudah lengkap)" },
+    { id: 38, name: "Draco V3 ke V4 (Belum Syarat)", price: 77000, category: "race", desc: "Draco V3 ke V4 + bantuin penuhi syarat" },
+    { id: 39, name: "Draco V4 Full Gear (Syarat Lengkap)", price: 72000, category: "race", desc: "Draco V4 full gear (syarat lengkap)" },
+    { id: 40, name: "Draco V4 Full Gear (Belum Syarat)", price: 94000, category: "race", desc: "Draco V4 full gear + bantuin penuhi syarat" },
+    { id: 41, name: "1x Trial V4", price: 8000, category: "race", desc: "1x trial race V4 (bawa fragmen sendiri)" },
+    { id: 50, name: "CDK", price: 34000, category: "sword", desc: "Cursed Dual Katana" },
+    { id: 51, name: "TTK", price: 34000, category: "sword", desc: "True Triple Katana" },
+    { id: 52, name: "Dragonheart", price: 34000, category: "sword", desc: "Dragonheart" },
+    { id: 53, name: "Hallow Scythe", price: 27000, category: "sword", desc: "Hallow Scythe" },
+    { id: 54, name: "Shark Anchor", price: 22000, category: "sword", desc: "Shark Anchor" },
+    { id: 55, name: "Tushita", price: 16000, category: "sword", desc: "Tushita" },
+    { id: 56, name: "Yama", price: 16000, category: "sword", desc: "Yama" },
+    { id: 57, name: "Spikey Trident", price: 14000, category: "sword", desc: "Spikey Trident" },
+    { id: 58, name: "Pole V2", price: 14000, category: "sword", desc: "Pole V2" },
+    { id: 59, name: "Shisui / Saddi / Wando", price: 14000, category: "sword", desc: "Pilih 1: Shisui, Saddi, atau Wando" },
+    { id: 60, name: "Dragon Trident", price: 11000, category: "sword", desc: "Dragon Trident" },
+    { id: 61, name: "Rengoku", price: 8000, category: "sword", desc: "Rengoku" },
+    { id: 62, name: "Gravity Cane", price: 8000, category: "sword", desc: "Gravity Cane" },
+    { id: 63, name: "Saber", price: 4000, category: "sword", desc: "Saber" },
+    { id: 64, name: "Dark Blade V2", price: 22000, category: "sword", desc: "Upgrade Dark Blade ke V2" },
+    { id: 65, name: "Bisento V2", price: 11000, category: "sword", desc: "Upgrade Bisento ke V2" },
+    { id: 70, name: "Sanguine Art", price: 67000, category: "fighting", desc: "Sanguine Art" },
+    { id: 71, name: "Godhuman", price: 34000, category: "fighting", desc: "Godhuman" },
+    { id: 72, name: "Superhuman", price: 16000, category: "fighting", desc: "Superhuman" },
+    { id: 73, name: "Dragon Talon", price: 11000, category: "fighting", desc: "Dragon Talon" },
+    { id: 74, name: "Sharkman Karate", price: 11000, category: "fighting", desc: "Sharkman Karate" },
+    { id: 75, name: "Death Step", price: 11000, category: "fighting", desc: "Death Step" },
+    { id: 76, name: "Electric Claw", price: 11000, category: "fighting", desc: "Electric Claw" },
+    { id: 77, name: "Water Kung Fu", price: 4000, category: "fighting", desc: "Water Kung Fu" },
+    { id: 78, name: "Dark Step", price: 4000, category: "fighting", desc: "Dark Step" },
+    { id: 79, name: "Electric", price: 4000, category: "fighting", desc: "Electric" },
+    { id: 80, name: "Raid Biasa", price: 2000, category: "raid", desc: "1x raid biasa" },
+    { id: 81, name: "Raid Lanjutan", price: 3000, category: "raid", desc: "1x raid tingkat lanjut" },
+    { id: 82, name: "1000 Fragmen", price: 2000, category: "raid", desc: "1000 Fragmen" },
+    { id: 83, name: "5000 Fragmen", price: 6000, category: "raid", desc: "5000 Fragmen" },
+    { id: 90, name: "Kill Rip Indra", price: 22000, category: "boss", desc: "Kill Rip Indra" },
+    { id: 91, name: "Kill Dough King", price: 22000, category: "boss", desc: "Kill Dough King" },
+    { id: 92, name: "Blue Gear", price: 9000, category: "boss", desc: "Mendapatkan Blue Gear" },
+    { id: 100, name: "Pale Scarf", price: 12000, category: "aksesoris", desc: "Pale Scarf" },
+    { id: 101, name: "Holy Crown", price: 8000, category: "aksesoris", desc: "Holy Crown" },
+    { id: 102, name: "Pilot Helmet", price: 12000, category: "aksesoris", desc: "Pilot Helmet" },
+    { id: 103, name: "Hunter Cape", price: 9000, category: "aksesoris", desc: "Hunter Cape" },
+    { id: 104, name: "Valkyrie Helm", price: 14000, category: "aksesoris", desc: "Valkyrie Helm" },
+    { id: 105, name: "FULL GEAR AKSESORIS", price: 65000, category: "aksesoris", desc: "Semua aksesoris lengkap" },
+    { id: 110, name: "500k Uang (Sea 1)", price: 3000, category: "uang", desc: "500 ribu Beli di Sea 1" },
+    { id: 111, name: "1jt Uang (Sea 1)", price: 5000, category: "uang", desc: "1 juta Beli di Sea 1" },
+    { id: 112, name: "500k Uang (Sea 2)", price: 4000, category: "uang", desc: "500 ribu Beli di Sea 2" },
+    { id: 113, name: "1jt Uang (Sea 2)", price: 6000, category: "uang", desc: "1 juta Beli di Sea 2" },
+    { id: 114, name: "500k Uang (Sea 3)", price: 4000, category: "uang", desc: "500 ribu Beli di Sea 3" },
+    { id: 115, name: "1jt Uang (Sea 3)", price: 7000, category: "uang", desc: "1 juta Beli di Sea 3" },
+    { id: 116, name: "5jt Uang (Sea 3)", price: 27000, category: "uang", desc: "5 juta Beli di Sea 3" },
+    { id: 120, name: "100 Tulang", price: 2000, category: "bahan", desc: "100 Bones" },
+    { id: 121, name: "100 Ektoplasma", price: 3000, category: "bahan", desc: "100 Ectoplasm" },
+    { id: 122, name: "100 Kulit", price: 2000, category: "bahan", desc: "100 Leather" },
+    { id: 123, name: "100 Besi Tua", price: 2000, category: "bahan", desc: "100 Scrap Metal" },
+    { id: 124, name: "100 Ekor Ikan", price: 2000, category: "bahan", desc: "100 Fish Tail" },
+    { id: 125, name: "100 Kayu Roh", price: 2000, category: "bahan", desc: "100 Spirit Wood" },
+    { id: 200, name: "🎁 Paket Pemula", price: 20000, category: "paket", desc: "Sea 2 ke Sea 3 + Insting penuh" },
+    { id: 201, name: "🎁 Paket CDK", price: 34000, category: "paket", desc: "Yama + Tushita + mastery 350 + semua misi CDK" },
+    { id: 202, name: "🎁 Paket Fighting Style", price: 36000, category: "paket", desc: "Godhuman + Sharkman Karate + Electric Claw" },
+    { id: 203, name: "🎁 Paket Pedang (3 pcs)", price: 41000, category: "paket", desc: "Maksimal 3 pedang pilihan" },
+    { id: 204, name: "🎁 Paket Naikin Race", price: 9000, category: "paket", desc: "Naikin V2 & V3" },
+    { id: 205, name: "🎁 Paket Serbu", price: 8000, category: "paket", desc: "10x Raid selesai + 10k Fragmen" },
+    { id: 206, name: "🎁 Paket Pro Player", price: 41000, category: "paket", desc: "Level 2800 + Haki Pelangi + Insting + Uang 2jt + Fragmen 5k + semua pedang dasar + aura + Race V3 gratis" },
+    { id: 207, name: "🎁 Level 1 - MAKSIMAL", price: 72000, category: "paket", desc: "Level 1-2800 + semua laut + Insting + Soul Guitar + CDK + TTK + Hallow Scythe + 1 Race V4 + semua skill" }
+];
+
+// ==================== GLOBAL ====================
+let cart = [];
+let orders = [];
+let reviews = [];
+let storeStatus = true;
+
+function loadData() {
+    let savedCart = localStorage.getItem('yakzzz_cart');
+    if (savedCart) cart = JSON.parse(savedCart);
+    let savedOrders = localStorage.getItem('yakzzz_orders');
+    if (savedOrders) orders = JSON.parse(savedOrders);
+    let savedReviews = localStorage.getItem('yakzzz_reviews');
+    if (savedReviews) reviews = JSON.parse(savedReviews);
+    let savedStatus = localStorage.getItem('yakzzz_store_status');
+    if (savedStatus !== null) storeStatus = savedStatus === 'true';
+    updateCartBadge();
+    updateOrderBadge();
+    renderReviews();
+    renderProducts();
+    updateStats();
+    updateStoreStatusUI();
+}
+
+function saveCart() { localStorage.setItem('yakzzz_cart', JSON.stringify(cart)); }
+function saveOrders() { localStorage.setItem('yakzzz_orders', JSON.stringify(orders)); }
+function saveReviews() { localStorage.setItem('yakzzz_reviews', JSON.stringify(reviews)); }
+
+function updateCartBadge() { document.getElementById('cartBadge').innerText = cart.reduce((s,i)=>s+i.quantity,0); }
+function updateOrderBadge() { document.getElementById('orderBadge').innerText = orders.filter(o=>o.status!=='selesai').length; }
+
+function updateStats() {
+    let completed = orders.filter(o=>o.status==='selesai').length;
+    let customers = [...new Set(orders.map(o=>o.username))].length;
+    document.getElementById('totalOrdersStat').innerText = completed;
+    document.getElementById('totalCustomersStat').innerText = customers;
+}
+
+function updateStoreStatusUI() {
+    let userDot = document.getElementById('userStatusDot');
+    let userText = document.getElementById('userStatusText');
+    let banner = document.getElementById('offlineBanner');
+    if (storeStatus) {
+        if (userDot) { userDot.classList.remove('status-offline'); userDot.classList.add('status-online'); }
+        if (userText) userText.innerText = 'ONLINE';
+        if (banner) banner.classList.add('hidden');
+    } else {
+        if (userDot) { userDot.classList.remove('status-online'); userDot.classList.add('status-offline'); }
+        if (userText) userText.innerText = 'OFFLINE';
+        if (banner) banner.classList.remove('hidden');
+    }
+}
+
+function renderProducts() {
+    let search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+    let activeTab = document.querySelector('[data-tab].tab-active-premium')?.dataset.tab || 'all';
+    let filtered = products.filter(p => {
+        let matchSearch = p.name.toLowerCase().includes(search) || p.desc.toLowerCase().includes(search);
+        let matchTab = activeTab === 'all' || p.category === activeTab;
+        return matchSearch && matchTab;
+    });
+    let grid = document.getElementById('productGrid');
+    if (!grid) return;
+    grid.innerHTML = filtered.map(p => `
+        <div class="card-premium p-3 animate-fade-in">
+            <div class="flex justify-between items-start mb-1">
+                <h4 class="font-bold text-gray-800 text-sm">${p.name}</h4>
+                <span class="text-[9px] bg-cyan-100 text-cyan-700 px-2 py-0.5 rounded-full font-medium">${p.category}</span>
+            </div>
+            <p class="text-[9px] text-gray-500 mb-2 line-clamp-2">${p.desc}</p>
+            <div class="flex justify-between items-center mt-2">
+                <span class="text-cyan-600 font-bold text-sm">Rp ${p.price.toLocaleString()}</span>
+                <button onclick="addToCart(${p.id})" class="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition shadow-sm">+ Keranjang</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function addToCart(id) {
+    if (!storeStatus) {
+        Swal.fire({icon:'warning',title:'Toko Sedang Offline',text:'Pesan tetap bisa masuk, akan diproses nanti ya!',background:'#fff',color:'#1e293b'});
+    }
+    let product = products.find(p=>p.id===id);
+    if(!product) return;
+    let existing = cart.find(i=>i.id===id);
+    if(existing) existing.quantity++;
+    else cart.push({...product, quantity:1});
+    saveCart();
+    updateCartBadge();
+    Swal.fire({icon:'success',title:'Ditambahkan!',text:product.name,timer:1200,showConfirmButton:false,toast:true,position:'top-end',background:'#fff',color:'#1e293b'});
+}
+
+function openCart() {
+    let modal = document.getElementById('cartModal');
+    let itemsDiv = document.getElementById('cartItems');
+    let totalSpan = document.getElementById('cartTotal');
+    if(cart.length===0){
+        itemsDiv.innerHTML='<div class="text-center py-8 text-gray-400"><i class="fa fa-shopping-cart text-4xl mb-2"></i><p>Keranjang kosong</p></div>';
+        totalSpan.innerText='Rp 0';
+    }else{
+        itemsDiv.innerHTML=cart.map(i=>`<div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl"><div><p class="font-medium text-gray-800 text-sm">${i.name}</p><p class="text-[10px] text-gray-400">Rp ${i.price.toLocaleString()} x${i.quantity}</p></div><div class="flex items-center gap-2"><button onclick="updateQty(${i.id},${i.quantity-1})" class="w-6 h-6 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 text-sm font-bold">-</button><span class="text-gray-700 text-xs font-medium">${i.quantity}</span><button onclick="updateQty(${i.id},${i.quantity+1})" class="w-6 h-6 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-600 text-sm font-bold">+</button><button onclick="removeFromCart(${i.id})" class="text-red-400 ml-1 hover:text-red-600"><i class="fa fa-trash"></i></button></div></div>`).join('');
+        let total = cart.reduce((s,i)=>s+(i.price*i.quantity),0);
+        totalSpan.innerText=`Rp ${total.toLocaleString()}`;
+    }
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+function updateQty(id,qty){ if(qty<=0) removeFromCart(id); else{ let item=cart.find(i=>i.id===id); if(item) item.quantity=qty; saveCart(); updateCartBadge(); openCart(); } }
+function removeFromCart(id){ cart=cart.filter(i=>i.id!==id); saveCart(); updateCartBadge(); openCart(); }
+function closeCart(){ let modal=document.getElementById('cartModal'); if(modal){ modal.classList.add('hidden'); modal.classList.remove('flex'); } }
+
+function showJokiForm(){ if(cart.length===0){ Swal.fire({icon:'warning',title:'Keranjang kosong!',text:'Tambahkan item dulu',background:'#fff',color:'#1e293b'}); return; } closeCart(); document.getElementById('jokiFormModal').classList.remove('hidden'); document.getElementById('jokiFormModal').classList.add('flex'); }
+function closeJokiForm(){ let modal=document.getElementById('jokiFormModal'); if(modal){ modal.classList.add('hidden'); modal.classList.remove('flex'); } }
+
+function toggleTutorial(){
+    let content=document.getElementById('tutorialContent');
+    let icon=document.getElementById('tutorialIcon');
+    if(content.style.maxHeight === '0px' || content.style.maxHeight === ''){
+        content.style.maxHeight = content.scrollHeight + 'px';
+        if(icon) icon.style.transform = 'rotate(180deg)';
+    }else{
+        content.style.maxHeight = '0px';
+        if(icon) icon.style.transform = 'rotate(0deg)';
+    }
+}
+
+function submitJokiForm(){
+    let user=document.getElementById('formUser').value.trim();
+    let pass=document.getElementById('formPass').value.trim();
+    let note=document.getElementById('formNote').value.trim();
+    let backup=document.getElementById('formBackup').value.trim();
+    
+    if(!backup){
+        document.getElementById('formBackup').classList.add('backup-warning');
+        setTimeout(()=>document.getElementById('formBackup').classList.remove('backup-warning'),2000);
+        Swal.fire({icon:'error',title:'GAGAL KIRIM!',text:'Kolom Backup Code TIDAK BOLEH KOSONG!\nKalau tidak punya, tulis: GADA',background:'#fff',color:'#1e293b',confirmButtonColor:'#dc2626'});
+        return false;
+    }
+    if(!user||!pass||!note){
+        Swal.fire({icon:'warning',title:'Data Belum Lengkap!',text:'Lengkapi Username, Password, dan Catatan pesanan!',background:'#fff',color:'#1e293b',confirmButtonColor:'#f59e0b'});
+        return false;
+    }
+    
+    let total=cart.reduce((s,i)=>s+(i.price*i.quantity),0);
+    let items=cart.map(i=>`${i.name} x${i.quantity}`).join(', ');
+    
+    orders.unshift({id:Date.now(),username:user,items,total,note,backupCode:backup,status:'menunggu',createdAt:new Date().toISOString()});
+    saveOrders();
+    cart=[];
+    saveCart();
+    updateCartBadge();
+    updateOrderBadge();
+    updateStats();
+    closeJokiForm();
+    
+    Swal.fire({icon:'success',title:'✅ FORMAT LENGKAP!',html:`Total: <span class="text-cyan-600 font-bold">Rp ${total.toLocaleString()}</span><br>Lanjut ke pembayaran`,background:'#fff',color:'#1e293b',confirmButtonColor:'#0ea5e9'}).then(()=>{
+        document.getElementById('paymentModal').classList.remove('hidden');
+        document.getElementById('paymentModal').classList.add('flex');
+    });
+}
+
+function closePaymentModal(){ let modal=document.getElementById('paymentModal'); if(modal){ modal.classList.add('hidden'); modal.classList.remove('flex'); } }
+
+function openOrders(){
+    let userOrders=orders.filter(o=>true);
+    if(userOrders.length===0){ Swal.fire({icon:'info',title:'Belum Ada Pesanan',text:'Kamu belum memiliki riwayat pesanan',background:'#fff',color:'#1e293b',confirmButtonColor:'#0ea5e9'}); return; }
+    let html='<div class="space-y-3 max-h-96 overflow-y-auto">';
+    userOrders.forEach(o=>{ html+=`<div class="bg-gray-50 p-3 rounded-xl border-l-4 ${o.status==='menunggu'?'border-amber-500':o.status==='proses'?'border-blue-500':'border-green-500'}"><div class="flex justify-between"><span class="font-bold text-gray-800 text-sm">${escapeHtml(o.username)}</span><span class="badge-${o.status}">${o.status==='menunggu'?'Menunggu':o.status==='proses'?'Diproses':'Selesai'}</span></div><p class="text-xs text-gray-600 mt-1">${o.items}</p><p class="text-xs font-bold text-cyan-600 mt-1">Rp ${o.total.toLocaleString()}</p><p class="text-[9px] text-gray-400 mt-1">${new Date(o.createdAt).toLocaleString()}</p></div>`; });
+    html+='</div>';
+    Swal.fire({title:'Riwayat Pesanan',html:html,confirmButtonText:'Tutup',confirmButtonColor:'#0ea5e9',background:'#fff',color:'#1e293b'});
+}
+
+function openReviewModal(){
+    Swal.fire({title:'⭐ Tulis Review',html:`<input id="reviewName" class="swal2-input" placeholder="Nama kamu"><textarea id="reviewText" class="swal2-textarea" placeholder="Pengalaman order di YAKKZZ STORE..." rows="3"></textarea><div class="flex justify-center gap-1 mt-2">${[1,2,3,4,5].map(s=>`<span class="star-rating" data-rating="${s}">☆</span>`).join('')}</div><input type="hidden" id="reviewRating" value="5">`,showCancelButton:true,confirmButtonText:'Kirim Review',confirmButtonColor:'#0ea5e9',background:'#fff',color:'#1e293b',preConfirm:()=>{ let name=document.getElementById('reviewName').value; let text=document.getElementById('reviewText').value; let rating=document.getElementById('reviewRating').value; if(!name||!text){ Swal.showValidationMessage('Nama dan review harus diisi!'); return false; } return{name,text,rating:parseInt(rating)}; },didOpen:()=>{ document.querySelectorAll('.star-rating').forEach(star=>{ star.addEventListener('click',function(){ let rating=this.dataset.rating; document.getElementById('reviewRating').value=rating; document.querySelectorAll('.star-rating').forEach((s,i)=>{ s.textContent=i<rating?'★':'☆'; s.style.color=i<rating?'#facc15':'#cbd5e1'; }); }); }); }}).then(result=>{ if(result.isConfirmed){ reviews.unshift({id:Date.now(),name:result.value.name,text:result.value.text,rating:result.value.rating,date:new Date().toISOString()}); saveReviews(); renderReviews(); Swal.fire({icon:'success',title:'Terima Kasih!',text:'Review Anda telah dikirim',timer:1500,showConfirmButton:false,background:'#fff',color:'#1e293b'}); } });
+}
+
+function renderReviews(){ let container=document.getElementById('reviewsDisplay'); if(!container) return; if(reviews.length===0){ container.innerHTML='<div class="text-center py-4 text-gray-400 text-sm">Belum ada review. Jadi yang pertama!</div>'; return; } container.innerHTML=reviews.slice(0,5).map(r=>`<div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800 text-sm">${escapeHtml(r.name)}</p><div class="flex text-yellow-400 text-xs mt-0.5">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div></div><span class="text-[9px] text-gray-400">${new Date(r.date).toLocaleDateString('id-ID')}</span></div><p class="text-xs text-gray-600 mt-1">${escapeHtml(r.text)}</p></div>`).join(''); }
+
+function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>]/g,function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+// ADMIN - PASSWORD: yagatau
+function showAdminLogin(){ 
+    Swal.fire({
+        title: 'Login Admin', 
+        input: 'password', 
+        inputPlaceholder: 'Masukkan password admin', 
+        showCancelButton: true, 
+        confirmButtonText: 'Login', 
+        confirmButtonColor: '#0ea5e9',
+        background: '#fff', 
+        color: '#1e293b',
+        preConfirm: (pass) => { 
+            if (pass === 'yagatau') { 
+                document.getElementById('adminMode').classList.remove('hidden'); 
+                document.getElementById('userMode').classList.add('hidden'); 
+                renderAdminOrders(); 
+                renderAdminReviews(); 
+                updateAdminStats(); 
+            } else { 
+                Swal.showValidationMessage('Password salah!'); 
+            } 
+        } 
+    }); 
+}
+function logoutAdmin(){ document.getElementById('adminMode').classList.add('hidden'); document.getElementById('userMode').classList.remove('hidden'); }
+function showAdminTab(tab){ document.getElementById('adminOrdersContainer').classList.toggle('hidden',tab!=='orders'); document.getElementById('adminReviewsContainer').classList.toggle('hidden',tab!=='reviews'); document.getElementById('adminTabOrdersBtn').classList.toggle('tab-active-premium',tab==='orders'); document.getElementById('adminTabReviewsBtn').classList.toggle('tab-active-premium',tab==='reviews'); }
+function renderAdminOrders(){ let container=document.getElementById('adminOrdersList'); if(!container) return; if(orders.length===0){ container.innerHTML='<div class="text-center py-8 text-gray-400">Belum ada pesanan</div>'; return; } container.innerHTML=orders.map(o=>`<div class="bg-white rounded-xl p-4 shadow-sm border"><div class="flex justify-between items-start"><div><p class="font-bold text-gray-800">${escapeHtml(o.username)}</p><p class="text-xs text-gray-400 mt-0.5">${new Date(o.createdAt).toLocaleString()}</p></div><select onchange="updateOrderStatus(${o.id},this.value)" class="bg-gray-100 text-gray-700 text-xs font-medium rounded-lg px-3 py-1.5 border border-gray-200"><option value="menunggu" ${o.status==='menunggu'?'selected':''}>Menunggu</option><option value="proses" ${o.status==='proses'?'selected':''}>Diproses</option><option value="selesai" ${o.status==='selesai'?'selected':''}>Selesai</option></select></div><p class="text-sm text-gray-700 mt-2"><span class="font-medium text-gray-500">Pesanan:</span> ${o.items}</p><p class="text-sm text-gray-700"><span class="font-medium text-gray-500">Catatan:</span> ${escapeHtml(o.note)}</p><p class="text-sm text-gray-700"><span class="font-medium text-gray-500">Backup Code:</span> <span class="font-mono text-cyan-600">${o.backupCode||'GADA'}</span></p><p class="text-sm font-bold text-cyan-600 mt-2">Rp ${o.total.toLocaleString()}</p></div>`).join(''); }
+function renderAdminReviews(){ let container=document.getElementById('adminReviewsList'); if(!container) return; if(reviews.length===0){ container.innerHTML='<div class="text-center py-8 text-gray-400">Belum ada review</div>'; return; } container.innerHTML=reviews.map(r=>`<div class="bg-white rounded-xl p-4 shadow-sm border"><div class="flex justify-between"><p class="font-bold text-gray-800">${escapeHtml(r.name)}</p><span class="text-[10px] text-gray-400">${new Date(r.date).toLocaleString()}</span></div><div class="text-yellow-400 text-sm mt-1">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div><p class="text-sm text-gray-600 mt-2">${escapeHtml(r.text)}</p><button onclick="deleteReview(${r.id})" class="text-red-500 text-xs mt-2 hover:text-red-700"><i class="fa fa-trash"></i> Hapus</button></div>`).join(''); }
+function updateOrderStatus(id,status){ let order=orders.find(o=>o.id===id); if(order){ order.status=status; saveOrders(); renderAdminOrders(); updateAdminStats(); } }
+function deleteReview(id){ reviews=reviews.filter(r=>r.id!==id); saveReviews(); renderAdminReviews(); }
+function updateAdminStats(){ let menunggu=orders.filter(o=>o.status==='menunggu').length; let proses=orders.filter(o=>o.status==='proses').length; let selesai=orders.filter(o=>o.status==='selesai').length; let totalDana=orders.filter(o=>o.status==='selesai').reduce((s,o)=>s+o.total,0); document.getElementById('adminMenungguCount').innerText=menunggu; document.getElementById('adminProsesCount').innerText=proses; document.getElementById('adminSelesaiCount').innerText=selesai; document.getElementById('adminTotalDana').innerText=`Rp ${totalDana.toLocaleString()}`; }
+function toggleStoreStatus(){ storeStatus=!storeStatus; localStorage.setItem('yakzzz_store_status',storeStatus); let toggle=document.getElementById('adminStatusToggle'); let text=document.getElementById('adminStatusText'); if(storeStatus){ toggle.classList.add('active'); text.innerText='ONLINE'; text.classList.remove('text-red-600'); text.classList.add('text-green-600'); }else{ toggle.classList.remove('active'); text.innerText='OFFLINE'; text.classList.remove('text-green-600'); text.classList.add('text-red-600'); } updateStoreStatusUI(); }
+
+document.getElementById('searchInput')?.addEventListener('input',()=>renderProducts());
+document.querySelectorAll('[data-tab]').forEach(btn=>{ btn.addEventListener('click',function(){ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('tab-active-premium')); this.classList.add('tab-active-premium'); renderProducts(); }); });
+
+loadData();
+</script>
+</body>
+</html>
